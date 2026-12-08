@@ -225,7 +225,7 @@ impl<'d> ExtiInput<'d, Async> {
     /// Asynchronously wait until the pin sees a rising edge.
     ///
     /// If the pin is already high, it will wait for it to go low then back high.
-    pub fn wait_for_rising_edge(&mut self) -> ExtiInputFuture<'_> {
+    pub fn wait_for_rising_edge(&mut self) -> impl Future<Output = ()> {
         ExtiInputFuture::new(&self.pin, self.waker, TriggerEdge::Rising, true)
     }
 
@@ -245,7 +245,7 @@ impl<'d> ExtiInput<'d, Async> {
     /// Asynchronously wait until the pin sees a falling edge.
     ///
     /// If the pin is already low, it will wait for it to go high then back low.
-    pub fn wait_for_falling_edge(&mut self) -> ExtiInputFuture<'_> {
+    pub fn wait_for_falling_edge(&mut self) -> impl Future<Output = ()> {
         ExtiInputFuture::new(&self.pin, self.waker, TriggerEdge::Falling, true)
     }
 
@@ -263,7 +263,7 @@ impl<'d> ExtiInput<'d, Async> {
     }
 
     /// Asynchronously wait until the pin sees any edge (either rising or falling).
-    pub fn wait_for_any_edge(&mut self) -> ExtiInputFuture<'_> {
+    pub fn wait_for_any_edge(&mut self) -> impl Future<Output = ()> {
         ExtiInputFuture::new(&self.pin, self.waker, TriggerEdge::Any, true)
     }
 
@@ -421,7 +421,7 @@ impl<'d> embedded_hal_async::digital::Wait for ExtiInput<'d, Async> {
 
 /// The future returned from `wait_for_xxx_edge` functions.
 #[must_use = "futures do nothing unless you `.await` or poll them"]
-pub struct ExtiInputFuture<'a> {
+struct ExtiInputFuture<'a> {
     pin: u8,
     waker: &'static AtomicWaker,
     drop: bool,
